@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log in — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-wrap">
+        <div class="form-card">
+            <h3>Log in</h3>
+            <form method="POST" class="auth-form">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Log in</button>
+                <p class="field-hint">No account? <a href="{{ url_for('auth.register') }}"><strong>Register</strong></a></p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

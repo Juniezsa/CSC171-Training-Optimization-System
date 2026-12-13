@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}trAIning — Genetic Algorithm Training &amp; Injury-Risk Optimizer{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19c4-1 5-6 8-7s4-6 8-7"/>
+                        <path d="M4 5c4 1 5 6 8 7s4 6 8 7"/>
+                        <line x1="7" y1="9" x2="17" y2="9"/>
+                        <line x1="7" y1="15" x2="17" y2="15"/>
+                    </svg>
+                </span>
+                <span class="brand-text">tr<strong>AI</strong>ning</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary Navigation">
+                {% if g.user %}
+                <a href="{{ url_for('plans.history') }}">My Plans</a>
+                {% endif %}
+                <a href="{{ url_for('plans.exercises') }}">Exercises</a>
+            </nav>
+
+            <div class="nav-actions">
+                {% if g.user %}
+                <a href="{{ url_for('planner') }}" class="btn btn-primary btn-sm">Start Assessment</a>
+                <a href="{{ url_for('auth.profile') }}" class="profile-pill" title="User Profile">
+                    <span class="profile-pill-avatar" aria-hidden="true">{{ g.user.username[0]|upper }}</span>
+                    <span>{{ g.user.username }}</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="nav-link-sm">Log in</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container flash-stack">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-stack">
+            <div class="footer-top">
+                <span class="brand-text">tr<strong>AI</strong>ning</span>
+                <div class="footer-info-row">
+                    <p class="footer-course"><strong>CSC171</strong> &mdash; Introduction to Artificial Intelligence</p>
+                    <p class="footer-desc">A Genetic Algorithm-Based Injury Risk Assessment and Training Optimization System for Dancers and Athletes.</p>
+                </div>
+            </div>
+            <p class="footer-disclaimer">Decision-support tool, not medical advice.</p>
+        </div>
+    </footer>
+</body>
+</html>

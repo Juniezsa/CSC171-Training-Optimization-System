@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Planner — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container planner-wrap">
+        <div class="section-header">
+            <div class="section-kicker">Step 1 &middot; Health &amp; Goal Assessment</div>
+            <h2>Build your injury-aware training routine.</h2>
+            <p>
+                Tell trAIning your goal, schedule, current health status, and any past or active injuries.
+                The Genetic Algorithm will evolve a safe, no-equipment routine tailored to your body.
+            </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('planner') }}" class="planner-form">
+            <!-- 1. Profile & Schedule -->
+            <div class="form-card">
+                <h3>1. Athlete Profile &amp; Schedule</h3>
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="sport_or_style">Dance Style or Sport</label>
+                        <input
+                            type="text"
+                            id="sport_or_style"
+                            name="sport_or_style"
+                            placeholder="e.g., Contemporary Dance, Ballet, Track"
+                            value="Contemporary Dance"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="goal">Primary Training Goal</label>
+                        <select id="goal" name="goal">
+                            <option value="stamina">Stamina &amp; Endurance</option>
+                            <option value="strength">Strength</option>
+                            <option value="flexibility">Flexibility &amp; Mobility</option>
+                            <option value="technique">Technique &amp; Control</option>
+                            <option value="power">Explosive Power</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="mode">Routine Horizon</label>
+                        <select id="mode" name="mode">
+                            <option value="weekly" selected>Full Week (7 Days)</option>
+                            <option value="daily">Single Day (Today Only)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="max_minutes_per_day">Max Training Time per Day (minutes)</label>
+                        <input
+                            type="number"
+                            id="max_minutes_per_day"
+                            name="max_minutes_per_day"
+                            min="15"
+                            max="120"
+                            step="5"
+                            value="50"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div id="weekly-options" class="weekly-options">
+                    <div class="field">
+                        <label>Available Training Days</label>
+                        <div class="day-checkboxes">
+                            {% for day in day_names %}
+                            <label class="day-pill">
+                                <input type="checkbox" name="available_days" value="{{ loop.index0 }}" {% if loop.index0 < 6 %}checked{% endif %}>
+                                <span>{{ day[:3] }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="field" style="max-width: 260px;">
+                        <label for="min_rest_days">Minimum Rest Days / Week</label>
+                        <input type="number" id="min_rest_days" name="min_rest_days" min="1" max="5" value="2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Current Health Status -->
+            <div class="form-card">
+                <h3>2. Current Health &amp; Recovery Status</h3>
+                <div class="form-grid-3">
+                    <div class="field">
+                        <label for="sickness">Current Sickness / Illness</label>
+                        <select id="sickness" name="sickness">
+                            <option value="none">None (Healthy)</option>
+                            <option value="mild">Mild (above the neck: sniffles, mild sore throat)</option>
+                            <option value="severe">Severe / Systemic (fever, body aches, flu)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="soreness">Muscle Soreness: <strong id="soreness-val">2</strong>/5</label>
+                        <input type="range" id="soreness" name="soreness" min="1" max="5" value="2">
+                    </div>
+
+                    <div class="field">
+                        <label for="fatigue">Fatigue / Poor Sleep: <strong id="fatigue-val">2</strong>/5</label>
+                        <input type="range" id="fatigue" name="fatigue" min="1" max="5" value="2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Injury History -->
+            <div class="form-card">
+                <div class="card-header-row">
+                    <div>
+                        <h3>3. Injury History &amp; Active Ailments</h3>
+                        <p class="field-hint">Add any current or past injuries so the GA protects those body areas.</p>
+                    </div>
+                    <button type="button" id="add-injury-btn" class="btn btn-secondary btn-sm">+ Add Injury</button>
+                </div>
+
+                <div id="injury-list" class="injury-list">
+                    <!-- Rows inserted here -->
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Run Genetic Algorithm &rarr;</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<template id="injury-row-template">
+    <div class="injury-row">
+        <div class="field">
+            <label>Body Area</label>
+            <select name="injury_area[]">
+                {% for area in body_areas %}
+                <option value="{{ area }}">{{ area.replace('_', ' ').title() }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label>Severity</label>
+            <select name="injury_severity[]">
+                <option value="1">1 — Mild</option>
+                <option value="2" selected>2 — Moderate</option>
+                <option value="3">3 — Severe</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Months Ago</label>
+            <input type="number" name="injury_months[]" min="0" max="60" step="0.5" value="0.5">
+        </div>
+        <div class="field">
+            <label>Status</label>
+            <select name="injury_recovered[]">
+                <option value="no" selected>Active / Recovering</option>
+                <option value="yes">Recovered</option>
+            </select>
+        </div>
+        <button type="button" class="btn-remove" title="Remove injury">&times;</button>
+    </div>
+</template>
+
+<script>
+    const modeSelect = document.getElementById("mode");
+    const weeklyOptions = document.getElementById("weekly-options");
+    modeSelect.addEventListener("change", () => {
+        weeklyOptions.style.display = modeSelect.value === "weekly" ? "grid" : "none";
+    });
+
+    const bindRange = (id, labelId) => {
+        const el = document.getElementById(id);
+        const lbl = document.getElementById(labelId);
+        el.addEventListener("input", () => { lbl.textContent = el.value; });
+    };
+    bindRange("soreness", "soreness-val");
+    bindRange("fatigue", "fatigue-val");
+
+    const injuryList = document.getElementById("injury-list");
+    const rowTemplate = document.getElementById("injury-row-template");
+    document.getElementById("add-injury-btn").addEventListener("click", () => {
+        const clone = rowTemplate.content.cloneNode(true);
+        clone.querySelector(".btn-remove").addEventListener("click", (e) => {
+            e.target.closest(".injury-row").remove();
+        });
+        injuryList.appendChild(clone);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Plans — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container planner-wrap">
+        <div class="results-top">
+            <div>
+                <div class="section-kicker">History</div>
+                <h2>My saved plans</h2>
+            </div>
+            <a href="{{ url_for('planner') }}" class="btn btn-primary btn-sm">+ New Plan</a>
+        </div>
+
+        {% if plans %}
+        <div class="day-cards">
+            {% for plan in plans %}
+            <article class="day-card">
+                <div class="day-card-header">
+                    <h4><a href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">{{ plan.title }}</a></h4>
+                    <span class="risk-badge risk-{{ plan.risk_level|lower }}">
+                        {{ plan.risk_level }} &middot; {{ (plan.injury_risk_score * 100)|round(1) }}%
+                    </span>
+                </div>
+                <div class="ex-tags">
+                    <span>{{ plan.created_at.strftime('%b %d, %Y %H:%M') }} UTC</span>
+                    <span>fitness {{ plan.fitness }}</span>
+                    <span>{{ plan.injuries|length }} injur{{ 'y' if plan.injuries|length == 1 else 'ies' }}</span>
+                    <span>sickness: {{ plan.sickness }}</span>
+                </div>
+                <div class="plan-actions">
+                    <a href="{{ url_for('plans.view_plan', plan_id=plan.id) }}" class="btn btn-secondary btn-sm">View</a>
+                    <form method="POST" action="{{ url_for('plans.delete_plan', plan_id=plan.id) }}" class="inline-form"
+                          onsubmit="return confirm('Delete this plan?');">
+                        <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="form-card"><p class="field-hint">No saved plans yet. Generate one from the planner and it will appear here.</p></div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

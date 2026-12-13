@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Your Training Plan — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="results-top">
+            <div>
+                <div class="section-kicker">Personalized {{ profile.mode|title }} Plan</div>
+                <h2>{{ profile.sport_or_style }} &mdash; {{ profile.goal|title }} Focus</h2>
+            </div>
+            <div class="results-top-actions">
+                <span class="risk-badge risk-{{ result.risk_level|lower }}">
+                    {{ result.risk_level }} Risk &middot; {{ (result.injury_risk_score * 100)|round(1) }}%
+                </span>
+                <a href="{{ url_for('planner') }}" class="btn btn-secondary btn-sm">Adjust Inputs</a>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print / Save PDF</button>
+            </div>
+        </div>
+
+        {% if saved_plan_id %}
+        <div class="flash flash-success">Saved to <a href="{{ url_for('plans.history') }}"><strong>My Plans</strong></a>.</div>
+        {% elif not g.user %}
+        <div class="flash flash-warning"><a href="{{ url_for('auth.login') }}"><strong>Log in</strong></a> or <a href="{{ url_for('auth.register') }}"><strong>register</strong></a> to save plans to your history.</div>
+        {% endif %}
+
+        {% if risk_profile.warnings %}
+        <div class="warning-banner">
+            <strong>Safety Adjustments Applied:</strong>
+            <ul>
+                {% for w in risk_profile.warnings %}
+                <li>{{ w }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Athlete-Friendly Summary -->
+        {% set total_mins = summary.total_minutes if summary is defined else (schedule | sum(attribute='total_minutes')) %}
+        {% set train_days = summary.training_days if summary is defined else (schedule | rejectattr('is_rest') | list | length) %}
+        {% set rest_days = summary.rest_days if summary is defined else (schedule | selectattr('is_rest') | list | length) %}
+        <div class="metrics-4">
+            <div class="metric-card">
+                <span class="metric-label">Primary Goal</span>
+                <span class="metric-value">{{ profile.goal|title }}</span>
+                <span class="metric-sub">{{ (result.performance_score * 100)|round(0)|int }}% goal alignment</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Total Training Time</span>
+                <span class="metric-value">{{ total_mins }} min</span>
+                <span class="metric-sub">{{ train_days }} active day{{ '' if train_days == 1 else 's' }} &middot; {{ rest_days }} rest</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Safe Intensity Limit</span>
+                <span class="metric-value">{{ risk_profile.max_allowed_intensity }}/5</span>
+                <span class="metric-sub">Based on current health &amp; recovery</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Exercises Avoided</span>
+                <span class="metric-value">{{ filtered_names|length }}</span>
+                <span class="metric-sub">Filtered to protect injuries</span>
+            </div>
+        </div>
+
+        <!-- Main Layout: Schedule + Focus & Decision Factors -->
+        <div class="results-grid">
+            <div class="schedule-panel">
+                <h3>Your {{ profile.mode|title }} Schedule</h3>
+                <div class="day-cards">
+                    {% for day in schedule %}
+                    <article class="day-card {% if day.is_rest %}day-card-rest{% endif %}">
+                        <div class="day-card-header">
+                            <h4>{{ day.label }}</h4>
+                            <span class="day-duration">
+                                {% if day.is_rest %}Rest &amp; Recovery{% else %}{{ day.total_minutes }} min{% endif %}
+                            </span>
+                        </div>
+
+                        {% if day.is_rest %}
+                        <p class="rest-note">Scheduled rest day to support recovery and prevent overtraining.</p>
+                        {% else %}
+                        <ul class="exercise-list">
+                            {% for ex in day.exercises %}
+                            <li class="exercise-item">
+                                <div class="exercise-main">
+                                    <div>
+                                        <strong>{{ ex.name }}</strong>
+                                        <div class="ex-tags">
+                                            <span>{{ ex.category }}</span>
+                                            <span>{{ ex.impact }} impact</span>
+                                            <span>{{ ex.body_areas|join(', ') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="ex-stats">
+                                        <span>Int {{ ex.intensity }}/5</span>
+                                        <span>{{ ex.duration }}m</span>
+                                    </div>
+                                </div>
+                                {% if ex.reason %}
+                                <p class="ex-reason">{{ ex.reason }}</p>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Sidebar: Focused Areas & Injury Decision Factors -->
+            <aside class="analysis-panel">
+                <div class="analysis-card">
+                    <h3>Focused Training Areas</h3>
+                    <p class="field-hint">Body areas targeted most across this {{ profile.mode }} plan.</p>
+                    {% if focus_areas is defined and focus_areas %}
+                    <div class="focus-bars">
+                        {% for item in focus_areas[:6] %}
+                        <div class="focus-row">
+                            <div class="focus-row-head">
+                                <span>{{ item.area.replace('_', ' ').title() }}</span>
+                                <strong>{{ item.minutes }} min</strong>
+                            </div>
+                            <div class="focus-track">
+                                <div class="focus-fill" style="width: {{ item.pct }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% elif result.body_area_loads %}
+                    <ul class="kv-list">
+                        {% for area, load in result.body_area_loads.items() %}
+                        <li>
+                            <span>{{ area.replace('_', ' ').title() }}</span>
+                            <strong>{{ load }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="field-hint">Recovery-focused routine with minimal physical load.</p>
+                    {% endif %}
+                </div>
+
+                <div class="analysis-card">
+                    <h3>Injuries &amp; Health Factors</h3>
+                    <p class="field-hint">Key inputs that shaped your exercise selection and intensity.</p>
+
+                    <div class="health-chips">
+                        <span class="health-chip">Sickness: <strong>{{ profile.sickness|title }}</strong></span>
+                        <span class="health-chip">Soreness: <strong>{{ profile.soreness }}/5</strong></span>
+                        <span class="health-chip">Fatigue: <strong>{{ profile.fatigue }}/5</strong></span>
+                    </div>
+
+                    {% set sev_labels = {1: 'Mild', 2: 'Moderate', 3: 'Severe'} %}
+                    {% if profile.injuries %}
+                    <ul class="injury-factor-list">
+                        {% for inj in profile.injuries %}
+                        <li class="injury-factor-item">
+                            <div>
+                                <strong>{{ inj.body_area.replace('_', ' ').title() }}</strong>
+                                <span class="injury-meta">
+                                    {{ sev_labels.get(inj.severity, 'Moderate') }} &middot;
+                                    {% if inj.months_ago == 0 %}Current{% else %}{{ inj.months_ago }} mo ago{% endif %}
+                                </span>
+                            </div>
+                            <span class="status-pill {{ 'status-recovered' if inj.recovered else 'status-active' }}">
+                                {{ 'Recovered' if inj.recovered else 'Active' }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="field-hint" style="margin-top: 10px;">No injuries reported &mdash; full bodyweight catalog available.</p>
+                    {% endif %}
+                </div>
+
+                {% if filtered_names %}
+                <div class="analysis-card">
+                    <h3>Excluded for Your Safety</h3>
+                    <p class="field-hint">High-stress movements intentionally skipped based on your condition:</p>
+                    <ul class="excluded-list">
+                        {% for name in filtered_names[:8] %}
+                        <li>{{ name }}</li>
+                        {% endfor %}
+                        {% if filtered_names|length > 8 %}
+                        <li class="excluded-more">+{{ filtered_names|length - 8 }} more excluded</li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

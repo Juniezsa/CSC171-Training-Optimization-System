@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Exercise Catalog — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-kicker">Exercise Catalog</div>
+            <h2>Exercises the Genetic Algorithm can choose from</h2>
+            <p>All routines are bodyweight / no-equipment. {% if g.user and g.user.is_admin %}As admin, you can enable or disable exercises.{% else %}Admins can enable or disable exercises.{% endif %}</p>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Exercise</th><th>Category</th><th>Impact</th><th>Body areas</th><th>Base risk</th><th>Minutes</th><th>Status</th>{% if g.user and g.user.is_admin %}<th></th>{% endif %}</tr>
+                </thead>
+                <tbody>
+                    {% for ex in rows %}
+                    <tr class="{{ '' if ex.is_active else 'row-disabled' }}">
+                        <td><strong>{{ ex.name }}</strong></td>
+                        <td>{{ ex.category }}</td>
+                        <td>{{ ex.impact_level }}</td>
+                        <td>{{ ex.body_areas|join(', ') }}</td>
+                        <td>{{ ex.base_risk }}</td>
+                        <td>{{ ex.min_duration }}&ndash;{{ ex.max_duration }}</td>
+                        <td>{{ 'Active' if ex.is_active else 'Disabled' }}</td>
+                        {% if g.user and g.user.is_admin %}
+                        <td>
+                            {% if ex.id in protected %}
+                            <span class="field-hint">required</span>
+                            {% else %}
+                            <form method="POST" action="{{ url_for('plans.toggle_exercise', exercise_id=ex.id) }}" class="inline-form">
+                                <button type="submit" class="btn btn-secondary btn-sm">{{ 'Disable' if ex.is_active else 'Enable' }}</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

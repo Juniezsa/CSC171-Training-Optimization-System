@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Profile — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-wrap">
+        <div class="form-card profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar" aria-hidden="true">{{ g.user.username[0]|upper }}</div>
+                <div>
+                    <h3 style="margin-bottom: 4px;">{{ g.user.username }}</h3>
+                    <span class="role-badge">{{ 'Admin' if g.user.is_admin else 'Member' }}</span>
+                </div>
+            </div>
+
+            <ul class="kv-list" style="margin: 20px 0;">
+                <li>
+                    <span>Member since</span>
+                    <strong>{{ g.user.created_at.strftime('%b %d, %Y') }}</strong>
+                </li>
+                <li>
+                    <span>Saved plans</span>
+                    <strong>{{ plan_count }}</strong>
+                </li>
+            </ul>
+
+            <div class="profile-actions">
+                <a href="{{ url_for('plans.history') }}" class="btn btn-secondary btn-sm">View My Plans</a>
+                <form method="POST" action="{{ url_for('auth.logout') }}" class="inline-form">
+                    <button type="submit" class="btn btn-danger btn-sm">Log out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    {% if not g.user %}
+    <div class="container hero-centered">
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            CSC171 AI Project &middot; Daily &amp; Weekly Optimization
+        </div>
+        <h1>
+            Train toward your goal without
+            <span class="accent">re-injuring your body.</span>
+        </h1>
+        <p class="hero-lead">
+            trAIning uses a <strong>Genetic Algorithm</strong> to evolve personalized daily or 7-day
+            training routines for dancers and athletes&mdash;balancing performance gains against your
+            injury history, current soreness, fatigue, and illness.
+        </p>
+        <div class="hero-cta hero-cta-center">
+            <a href="{{ url_for('planner') }}" class="btn btn-primary btn-lg">Start Assessment</a>
+        </div>
+        <p class="hero-sublink">
+            Want to save your routines? <a href="{{ url_for('auth.login') }}"><strong>Log in</strong></a> or
+            <a href="{{ url_for('auth.register') }}"><strong>Create an account</strong></a>.
+        </p>
+    </div>
+    {% else %}
+    <div class="container hero-grid">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                CSC171 AI Project &middot; Daily &amp; Weekly Optimization
+            </div>
+            <h1>
+                Train toward your goal without
+                <span class="accent">re-injuring your body.</span>
+            </h1>
+            <p class="hero-lead">
+                trAIning uses a <strong>Genetic Algorithm</strong> to evolve personalized daily or 7-day
+                training routines for dancers and athletes&mdash;balancing performance gains against your
+                injury history, current soreness, fatigue, and illness.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ url_for('planner') }}" class="btn btn-primary">Start Assessment</a>
+                <a href="{{ url_for('plans.history') }}" class="btn btn-secondary">View My Plans</a>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <div class="stat-value">Daily / 7-Day</div>
+                    <div class="stat-label">Routine horizons</div>
+                </div>
+                <div>
+                    <div class="stat-value">50&ndash;100</div>
+                    <div class="stat-label">Evolving routines / gen</div>
+                </div>
+                <div>
+                    <div class="stat-value">Risk-Aware</div>
+                    <div class="stat-label">Body-area multipliers</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="preview-card" aria-label="Sample optimized weekly routine preview">
+            <div class="preview-header">
+                <div>
+                    <div class="preview-kicker">Sample Evolved Output &middot; Gen 142</div>
+                    <div class="preview-title">Contemporary Dancer &middot; Stamina Goal</div>
+                </div>
+                <span class="risk-pill">Low Risk &middot; 18%</span>
+            </div>
+
+            <div class="profile-chips">
+                <span class="chip chip-warn">Recovering: Right Ankle (1.8&times;)</span>
+                <span class="chip">Soreness: 2/5</span>
+                <span class="chip">Sickness: None</span>
+            </div>
+
+            <div class="schedule-list">
+                {% for item in sample_week %}
+                <div class="schedule-row">
+                    <span class="schedule-day">{{ item.day }}</span>
+                    <span class="schedule-focus">{{ item.focus }}</span>
+                    <span class="schedule-meta">
+                        <span>{{ item.duration }}</span>
+                        <span class="intensity-dots" title="Intensity {{ item.intensity }}/5">
+                            {% for i in range(1, 6) %}
+                            <span class="dot {% if i <= item.intensity %}{% if item.status == 'caution' %}filled-caution{% else %}filled-safe{% endif %}{% endif %}"></span>
+                            {% endfor %}
+                        </span>
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="preview-footer">
+                <span>High-impact ankle jumps filtered</span>
+                <span>Fitness: <strong>0.89</strong></span>
+            </div>
+        </aside>
+    </div>
+    {% endif %}
+</section>
+
+<section id="problem" class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-kicker">Why This System Exists</div>
+            <h2>Generic training plans ignore what your body has been through.</h2>
+            <p>
+                Past injuries, active soreness, illness, and recovery time all change how much load a dancer
+                or athlete can safely absorb. Balancing goals against re-injury risk across a full week is a
+                combinatorial optimization problem.
+            </p>
+        </div>
+
+        <div class="cards-3">
+            <article class="card">
+                <div class="card-icon icon-amber">01</div>
+                <h3>Hidden Re-Injury Risk</h3>
+                <p>
+                    Team-wide schedules and feel-based training often prescribe high-impact work on recovering
+                    joints, leading to avoidable setbacks and overtraining.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon icon-indigo">02</div>
+                <h3>Huge Search Space</h3>
+                <p>
+                    Combining exercises, intensities (1&ndash;5), durations, and rest days creates a massive,
+                    non-linear search space where exhaustive search is infeasible.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon icon-emerald">03</div>
+                <h3>Personalized Decision Support</h3>
+                <p>
+                    Gives amateur dancers, athletes, and coaches an accessible way to surface risky load
+                    patterns and build safer, goal-aligned plans.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-kicker">End-to-End Pipeline</div>
+            <h2>From your health profile to an evolved routine.</h2>
+            <p>
+                Each candidate routine is treated as an evolving organism: your injury history, current
+                health status, and training goals decide which routines survive.
+            </p>
+        </div>
+
+        <div class="pipeline-grid">
+            {% for item in pipeline_steps %}
+            <article class="step-card">
+                <span class="step-number">Step {{ item.step }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="ga-design" class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-kicker">Algorithm Architecture</div>
+            <h2>Under the hood: Genetic Algorithm design.</h2>
+            <p>
+                Designed to maximize goal contribution while keeping predicted injury risk and cumulative
+                weekly load within safe bounds.
+            </p>
+        </div>
+
+        <div class="formula-banner">
+            <div>
+                <div class="formula-label">Multi-Objective Fitness Function</div>
+                <div class="formula-code">F = w₁ · Performance &minus; w₂ · InjuryRisk &minus; w₃ · ConstraintPenalty</div>
+            </div>
+            <p class="formula-note">
+                Normalized across terms so performance gain never silently overrides injury risk or hard safety
+                constraints.
+            </p>
+        </div>
+
+        <div class="ga-grid">
+            {% for comp in ga_components %}
+            <article class="ga-card">
+                <div class="ga-card-top">
+                    <h3>{{ comp.name }}</h3>
+                    <span class="ga-tag">{{ comp.tag }}</span>
+                </div>
+                <p>{{ comp.summary }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="scope" class="section">
+    <div class="container scope-grid">
+        <div class="disclaimer-box">
+            <h3>Scope &amp; Safety Notice</h3>
+            <p>
+                This system is built as an academic AI decision-support tool for <strong>CSC171 (Introduction
+                to Artificial Intelligence)</strong>. It does not diagnose medical conditions or replace advice
+                from a licensed physician, physical therapist, or certified athletic trainer. If you are
+                experiencing acute pain or systemic illness (such as fever), prioritize rest and consult a
+                healthcare professional.
+            </p>
+        </div>
+
+        <div id="coming-next" class="next-box">
+            <div>
+                <h3>Next Milestone: Assessment &amp; GA Optimizer</h3>
+                <p>
+                    Ready to build the user profile form, exercise dataset, risk-multiplier calculator, and
+                    live Genetic Algorithm solver with convergence charts.
+                </p>
+            </div>
+            <a href="{{ url_for('planner') }}" class="btn btn-primary">Build My Routine</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

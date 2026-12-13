@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Methodology — trAIning{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container planner-wrap">
+        <div class="section-header">
+            <div class="section-kicker">Methodology</div>
+            <h2>How trAIning builds a routine</h2>
+            <p>A summary of the Genetic Algorithm design, useful for the project report.</p>
+        </div>
+
+        <div class="form-card"><h3>1. Chromosome</h3>
+            <p>A routine is a grid of days × slots. Each gene holds (exercise, intensity 1–5, duration in minutes).
+            Weekly mode uses 7 days; Daily mode uses 1 day. A rest day has every slot set to REST.</p></div>
+
+        <div class="form-card"><h3>2. Safety before search</h3>
+            <p>Exercises that conflict with active injuries are removed from the gene pool (hard filter).
+            Severe illness allows only rest and gentle breathing. Mild illness, high soreness, or high fatigue cap intensity.
+            Recovered injuries raise risk multipliers that decay exponentially over time.</p></div>
+
+        <div class="form-card"><h3>3. Fitness function</h3>
+            <p><code>F = w₁·Performance − w₂·InjuryRisk − w₃·ConstraintPenalty</code>, with each term normalized to [0, 1].
+            Repeating the same exercise gives diminishing returns, which encourages variety. Consecutive hard days increase risk.</p></div>
+
+        <div class="form-card"><h3>4. Evolution</h3>
+            <p>Population of 60, tournament selection (k = 3), day-level crossover (weekly) or slot-level crossover (daily),
+            mutation rate 0.08 followed by a repair step, 2 elites kept, and stopping after 30 generations without improvement
+            or 200 generations total.</p></div>
+
+        <div class="form-card"><h3>5. Evaluation</h3>
+            <p>The best GA fitness is compared against a random-search baseline that evaluates 5× the population size.
+            The convergence chart shows best fitness per generation.</p></div>
+
+        <div class="form-card"><h3>Limitations</h3>
+            <p>Exercise risk values and weights are heuristic estimates, not clinical data.
+            This is an academic decision-support tool, not medical advice.</p></div>
+    </div>
+</section>
+{% endblock %}
